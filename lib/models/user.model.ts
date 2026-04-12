@@ -24,6 +24,10 @@ const userSchema = new mongoose.Schema({
     ]
 })
 
+userSchema.index({ id: 1 });
+userSchema.index({ username: 1 });
+userSchema.index({ name: 1 });
+
 
 const User = mongoose.models.User || mongoose.model('User', userSchema);
 

@@ -89,14 +89,13 @@ async function ThreadCard({
             <p className='mt-2 text-base-regular  text-light-2'>{content}</p>
             {threadImage && threadImage.length > 10 && isValidUrl(threadImage) && (
               <Link href={`/thread/${id}`}>
-                <div className="w-full rounded-2xl mt-4 shadow-md shadow-[#ffffff35]">
+                <div className="relative w-full aspect-video overflow-hidden rounded-2xl mt-4 shadow-md shadow-[#ffffff35]">
                   <Image
                     src={threadImage}
                     alt={content.slice(0, 10)}
-                    layout="responsive"
-                    width={0}
-                    height={0}
-                    className="rounded-xl text-gray-300 font-light text-small-regular"
+                    fill
+                    sizes="(max-width: 768px) 100vw, 768px"
+                    className="rounded-xl object-cover text-gray-300 font-light text-small-regular"
                     quality={95}
                     placeholder="blur"
                     blurDataURL="/assets/technology.webp"

@@ -9,7 +9,6 @@ export const connectToDB =async () =>{
         return; 
     }
     if(isConnected){
-        console.log("Mongodb url already connected");
         return; 
     }
 

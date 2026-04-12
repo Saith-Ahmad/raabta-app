@@ -34,6 +34,10 @@ const communitySchema = new mongoose.Schema({
   ],
 });
 
+communitySchema.index({ id: 1 });
+communitySchema.index({ username: 1 });
+communitySchema.index({ name: 1 });
+
 const Community =
   mongoose.models.Community || mongoose.model("Community", communitySchema);
 

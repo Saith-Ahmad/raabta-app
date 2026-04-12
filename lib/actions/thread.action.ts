@@ -313,52 +313,30 @@ export async function deleteThread(id: string, path: string): Promise<void> {
 export async function addLikeToThread(threadId: string, userId?: string, path?: string) {
   try {
     await connectToDB();
-    const objectIdThread = new mongoose.Types.ObjectId(threadId);
-    const thread = await Thread.findById(objectIdThread);
+    const thread = await Thread.findById(threadId).select("likedBy");
 
-    if (!thread) {
-      throw new Error("Thread not found");
-    }
+    if (!thread) throw new Error("Thread not found");
 
-    // If `userId` is provided, toggle the like status
+    // If `userId` is provided, mutate likes. Otherwise this is a read-only fetch.
     if (userId) {
-      const objectIdUser = new mongoose.Types.ObjectId(userId);
-      const user = await User.findById(objectIdUser);
+      const user = await User.findById(userId).select("_id");
+      if (!user) throw new Error("User not found");
 
-      if (!user) {
-        throw new Error("User not found");
-      }
-      
-      const alreadyLiked = thread.likedBy.includes(user._id);
+      const alreadyLiked = thread.likedBy.some((id: any) => id?.toString?.() === user._id.toString());
 
       if (!alreadyLiked) {
-        // Add only if the user ID is not already in the array
-        await Thread.findByIdAndUpdate(threadId, {
-          $addToSet: { likedBy: user._id },
-        });
-      } 
-      // else {
-      //   // Remove the user ID from the array
-      //   await Thread.findByIdAndUpdate(threadId, {
-      //     $pull: { likedBy: user._id },
-      //   });
-      // }
-      
+        await Thread.findByIdAndUpdate(threadId, { $addToSet: { likedBy: user._id } });
+      }
 
-      // Save thread after update
-      await thread.save();
-      const updatedThread = await Thread.findById(threadId);
-
-
+      // Revalidate only after a mutation.
+      if (path) revalidatePath(path);
     }
 
-    // Revalidate path only if `path` is provided
-    if (path) {
-      revalidatePath(path);
-    }
+    const updatedThread = await Thread.findById(threadId).select("likedBy");
+    if (!updatedThread) throw new Error("Thread not found");
 
-    // Return the updated `likedBy` array
-    return thread.likedBy;
+    // Important: return only plain JSON-serializable values.
+    return updatedThread.likedBy.map((id: any) => id.toString());
   } catch (error: any) {
     throw new Error(`Error in liked by user function: "${error.message}"`);
   }

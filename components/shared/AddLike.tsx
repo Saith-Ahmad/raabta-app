@@ -37,7 +37,7 @@ function AddLike({ threadId, userId }: Props) {
       const result = await addLikeToThread(threadId, userId, pathname);
       const hasLiked = result.includes(userId);
       // Force state update by creating a new array reference
-      setLikes([result]); // Always create a new reference for the likes array
+      setLikes([...result]); // Always create a new reference for the likes array
       setIsCurrentUserHasLiked(hasLiked);
       setNumbers((prev) => prev + 1);
     } catch (error) {
